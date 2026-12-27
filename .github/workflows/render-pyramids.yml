@@ -2,7 +2,7 @@ name: Render Pyramids Ancient vs Modern
 on:
   push:
     branches:
-      - video/pyramids-ancient-vs-modern
+      - video/pyramids-cinematic-transitions
     paths:
       - "video-project/**"
       - ".github/workflows/render-pyramids.yml"
