@@ -6,6 +6,7 @@ on:
       - skill/explainer-video-studio
     paths:
       - '.github/workflows/setup-explainer-engine.yml'
+      - 'video-project/EXPLAINER-VIDEO-ENGINE-SETUP.md'
 permissions:
   contents: read
 jobs:
