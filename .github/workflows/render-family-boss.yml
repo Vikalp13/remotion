@@ -1,0 +1,54 @@
+name: Render Family Boss Hindi Short
+on:
+  push:
+    branches:
+      - skill/explainer-video-studio
+    paths:
+      - "video-project/src/family-boss.jsx"
+      - "video-project/scripts/family_boss_voice.py"
+      - ".github/workflows/render-family-boss.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: video-project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: Install project dependencies
+        run: |
+          npm install
+          python -m pip install --upgrade pip edge-tts
+      - name: Generate Hindi narration
+        run: |
+          mkdir -p public out
+          python scripts/family_boss_voice.py
+          test -s public/voice.mp3
+      - name: Create light comic background score
+        run: |
+          ffmpeg -y -f lavfi -i "sine=frequency=392:duration=48" -f lavfi -i "sine=frequency=494:duration=48" -f lavfi -i "sine=frequency=587:duration=48" -filter_complex "[0:a]volume=0.045[a0];[1:a]volume=0.035[a1];[2:a]volume=0.025[a2];[a0][a1][a2]amix=inputs=3:duration=longest,afade=t=in:d=1,afade=t=out:st=45:d=3" -ac 2 -ar 44100 public/music.wav
+      - name: Render vertical MP4
+        run: npx remotion render src/family-boss.jsx FamilyBoss out/ghar-mein-asli-boss-kaun.mp4 --codec=h264 --crf=19 --pixel-format=yuv420p
+      - name: Verify video and audio
+        run: |
+          test -s out/ghar-mein-asli-boss-kaun.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/ghar-mein-asli-boss-kaun.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghar-mein-asli-boss-kaun-mp4
+          path: video-project/out/ghar-mein-asli-boss-kaun.mp4
+          retention-days: 14
