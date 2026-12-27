@@ -66,7 +66,7 @@ const Scene=({scene,index})=>{
   <div style={{position:"absolute",top:190,left:90,right:90,textAlign:"center",fontSize:32,fontWeight:800,color:"#fff",background:"#263c43dd",borderRadius:20,padding:"15px 20px",boxShadow:"0 8px 0 #0002"}}>{scene.caption}</div>
   <div style={{position:"absolute",bottom:210,left:65,right:65,textAlign:"center",fontSize:27,fontWeight:900,letterSpacing:3,color:"#fff",background:"#4b3927e8",border:"3px solid #f2d49c",borderRadius:18,padding:"13px 15px",transform:`translateY(${bob}px)`}}>{scene.sub}</div>
   <div style={{position:"absolute",bottom:85,left:45,right:45,display:"flex",justifyContent:"space-between",fontSize:22,fontWeight:900,color:"#3c342a"}}><span>ANCIENT ENGINEERING</span><span>{String(index+1).padStart(2,"0")} / 12</span></div>
-  {index===0&&<div style={{position:"absolute",top:600,left:80,right:80,textAlign:"center",fontSize:64,fontWeight:1000,color:"#fff",textShadow:"0 5px 12px #000",opacity:interpolate(f,[0,18,65,90],[0,1,1,0],{extrapolateRight:"clamp"})}}><<< REWIND</div>}
+  {index===0&&<div style={{position:"absolute",top:600,left:80,right:80,textAlign:"center",fontSize:64,fontWeight:1000,color:"#fff",textShadow:"0 5px 12px #000",opacity:interpolate(f,[0,18,65,90],[0,1,1,0],{extrapolateRight:"clamp"})}}>&lt;&lt;&lt; REWIND</div>}
   {index===11&&<div style={{position:"absolute",bottom:25,left:"28%",right:"28%",textAlign:"center",background:"#c63e2e",color:"white",fontSize:30,fontWeight:1000,borderRadius:50,padding:"12px 0"}}>SUBSCRIBE</div>}
  </AbsoluteFill>;
 };
