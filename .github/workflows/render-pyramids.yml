@@ -1,0 +1,59 @@
+name: Render Pyramids Ancient vs Modern
+on:
+  push:
+    branches:
+      - video/pyramids-ancient-vs-modern
+    paths:
+      - "video-project/**"
+      - ".github/workflows/render-pyramids.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: video-project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video-project/package.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: Install Node and narration dependencies
+        run: |
+          npm install
+          python -m pip install --upgrade pip edge-tts
+      - name: Generate English narration
+        run: |
+          mkdir -p public out
+          python scripts/pyramid_voice.py
+          test -s public/voice.mp3
+      - name: Generate sparse one-shot foley track
+        run: |
+          ffmpeg -y -f lavfi -i "sine=frequency=880:duration=0.35" -af "afade=t=out:st=0.08:d=0.27,volume=0.18" -ac 2 -ar 44100 /tmp/hit1.wav
+          ffmpeg -y -f lavfi -i "anoisesrc=color=pink:duration=0.55:amplitude=0.22" -af "afade=t=in:st=0:d=0.04,afade=t=out:st=0.2:d=0.35" -ac 2 -ar 44100 /tmp/hit2.wav
+          ffmpeg -y -f lavfi -i "sine=frequency=180:duration=0.45" -af "afade=t=out:st=0.1:d=0.35,volume=0.25" -ac 2 -ar 44100 /tmp/hit3.wav
+          ffmpeg -y -i /tmp/hit1.wav -i /tmp/hit2.wav -i /tmp/hit3.wav -filter_complex "[0:a]adelay=1200|1200[a0];[1:a]adelay=42000|42000[a1];[2:a]adelay=86000|86000[a2];[a0][a1][a2]amix=inputs=3:duration=longest:normalize=0" -t 135 -ac 2 -ar 44100 public/foley.wav
+      - name: Render vertical MP4
+        run: npx remotion render src/pyramids.jsx PyramidsAncientModern out/pyramids_ancient_vs_modern_short.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p
+      - name: Verify output
+        run: |
+          test -s out/pyramids_ancient_vs_modern_short.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/pyramids_ancient_vs_modern_short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyramids-ancient-vs-modern-mp4
+          path: video-project/out/pyramids_ancient_vs_modern_short.mp4
+          retention-days: 14
