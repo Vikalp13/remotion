@@ -60,8 +60,8 @@ const SceneArt = ({type,frame})=>{
 const Scene=({scene,index})=>{
  const f=useCurrentFrame(); const enter=spring({frame:f,fps:30,config:{damping:18}});
  const bob=Math.sin(f/13)*7;
- return <AbsoluteFill style={{overflow:"hidden",fontFamily:"Arial, sans-serif",color:"#28251f"}}>
-  <SceneArt type={scene.type} frame={f}/>
+ return <AbsoluteFill style={{overflow:"hidden",fontFamily:"Arial, sans-serif",color:"#28251f",opacity:interpolate(f,[0,18,336,354],[0,1,1,0],{extrapolateRight:"clamp"})}}>
+  <div style={{position:"absolute",inset:0,transform:`scale(${interpolate(f,[0,354],[1.035,1.08],{extrapolateRight:"clamp"})})`,transformOrigin:"center"}}><SceneArt type={scene.type} frame={f}/></div>
   <div style={{position:"absolute",top:76,left:44,right:44,textAlign:"center",fontSize:56,fontWeight:1000,letterSpacing:1,color:"#2d2922",textShadow:"0 2px #fff8",transform:`translateY(${(1-enter)*45}px)`}}>{scene.title}</div>
   <div style={{position:"absolute",top:190,left:90,right:90,textAlign:"center",fontSize:32,fontWeight:800,color:"#fff",background:"#263c43dd",borderRadius:20,padding:"15px 20px",boxShadow:"0 8px 0 #0002"}}>{scene.caption}</div>
   <div style={{position:"absolute",bottom:210,left:65,right:65,textAlign:"center",fontSize:27,fontWeight:900,letterSpacing:3,color:"#fff",background:"#4b3927e8",border:"3px solid #f2d49c",borderRadius:18,padding:"13px 15px",transform:`translateY(${bob}px)`}}>{scene.sub}</div>
@@ -71,9 +71,9 @@ const Scene=({scene,index})=>{
  </AbsoluteFill>;
 };
 const Video=()=> <AbsoluteFill>
- {scenes.map((scene,i)=><Sequence key={scene.type} from={i*337} durationInFrames={337}><Scene scene={scene} index={i}/></Sequence>)}
+ {scenes.map((scene,i)=><Sequence key={scene.type} from={i*336} durationInFrames={354}><Scene scene={scene} index={i}/></Sequence>)}
  <Audio src={staticFile("voice.mp3")} volume={1}/>
  <Audio src={staticFile("foley.wav")} volume={0.22}/>
 </AbsoluteFill>;
-const Root=()=> <Composition id="PyramidsAncientModern" component={Video} durationInFrames={4044} fps={30} width={720} height={1280}/>;
+const Root=()=> <Composition id="PyramidsAncientModern" component={Video} durationInFrames={4050} fps={30} width={720} height={1280}/>;
 registerRoot(Root);
