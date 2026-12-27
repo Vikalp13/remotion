@@ -43,6 +43,6 @@ jobs:
           node --input-type=module -e "import('playwright-core').then(m => console.log('Playwright Core OK:', !!m.chromium))"
           CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f \( -name chrome -o -name chrome-headless-shell \) | head -n 1)"
           test -n "$CHROME_PATH"
-          CHROME_PATH="$CHROME_PATH" node --input-type=module -e "import('./core/render/browser.js').then(async m => { const b=await m.launchHeadlessBrowser(); console.log('Headless Chromium launch OK'); await b.close(); })"
+          CHROME_PATH="$CHROME_PATH" node --input-type=module -e "import('./core/render/browser.mjs').then(async m => { const b=await m.launchHeadlessBrowser(); console.log('Headless Chromium launch OK'); await b.close(); })"
           python -c "import numpy, PIL, edge_tts; print('Python audio and QA dependencies OK')"
           node core/cli.mjs --help
